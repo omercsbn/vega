@@ -8,6 +8,7 @@ members = [
     "vega-balancer",
     "vega-meta",
     "vega-sql",
+    "vega-server",
     "vega-tools",
 ]
 

@@ -1,0 +1,45 @@
+[package]
+name = "vega-server"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "vega-server"
+path = "src/main.rs"
+
+[dependencies]
+vega-core = { path = "../vega-core" }
+vega-raft = { path = "../vega-raft" }
+vega-storage = { path = "../vega-storage" }
+vega-meta = { path = "../vega-meta" }
+vega-proxy = { path = "../vega-proxy" }
+vega-sql = { path = "../vega-sql" }
+vega-balancer = { path = "../vega-balancer" }
+
+# Async runtime
+tokio = { version = "1.41", features = ["full"] }
+tokio-util = "0.7"
+
+# Configuration
+toml = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+
+# Networking
+tonic = "0.12"
+bytes = "1.9"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Error handling
+anyhow = "1.0"
+
+# Prometheus metrics
+prometheus = "0.13"
+
+[dev-dependencies]
+tempfile = "3.14"

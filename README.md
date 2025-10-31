@@ -3,28 +3,51 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.75+-orange.svg)](https://www.rust-lang.org/)
 [![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)](.)
-[![Tests](https://img.shields.io/badge/tests-57%2F57-success.svg)](.)
-[![Phase](https://img.shields.io/badge/phase-2%20in%20progress-yellow.svg)](docs/PHASE2-PROGRESS.md)
+[![Tests](https://img.shields.io/badge/tests-82%2F82-success.svg)](.)
+[![Phase](https://img.shields.io/badge/phase-2%20complete-success.svg)](docs/PHASE2-COMPLETE.md)
 
 **VEGA** is a globally distributed, ACID-compliant, PostgreSQL-compatible database built for planet-scale applications. It combines the familiarity of PostgreSQL's wire protocol with the distributed architecture of systems like Google Spanner and CockroachDB.
 
-## 📊 Project Status
+## � Quick Start
 
-**Current Phase:** Phase 2 - Transaction Coordination 🚧 **IN PROGRESS** (40% complete)  
-**Total Tests:** 57/57 passing  
-**Build Status:** ✅ Success (full workspace: 4.98s)  
-**Documentation:** 1,500+ lines across 5 comprehensive guides  
+```powershell
+# Build VEGA
+cargo build --release --package vega-server
+
+# Start server
+.\target\release\vega-server.exe --config examples\single-node.toml
+
+# Connect with psql
+psql -h 127.0.0.1 -p 15432 -U vega -d vega
+```
+
+See [Quick Start Guide](docs/QUICKSTART.md) for detailed instructions.
+
+## � Project Status
+
+**Current Phase:** Phase 2 - COMPLETE! 🎉 ✅ (100% complete)  
+**Total Tests:** 82/82 passing  
+**Build Status:** ✅ Success (1.11s)  
+**Server:** ✅ Working! Connect with psql  
+**Documentation:** 2,500+ lines across 8 comprehensive guides  
 
 **Completed:**
 - ✅ Phase 1 - Raft Consensus Layer ([Report](docs/PHASE1-COMPLETE.md))
-- ✅ Transaction Coordinator Skeleton
-- ✅ Raft Log Entry Types (Prewrite, Commit, Abort)
+- ✅ Phase 2 - Distributed Transactions & PostgreSQL Protocol ([Report](docs/PHASE2-COMPLETE.md))
+  - ✅ Transaction Coordinator (2PC + HLC)
+  - ✅ pgwire Protocol Implementation
+  - ✅ SQL Executor (SELECT, INSERT, UPDATE, DELETE)
+  - ✅ Range Balancer
+  - ✅ Multi-Node Integration Tests
 
-**In Progress:**
-- 🚧 Raft Integration with Coordinator
-- 🚧 Cross-Range Transaction Support
+**What Works:**
+- ✅ PostgreSQL wire protocol (connect with psql!)
+- ✅ Basic SQL: SELECT, INSERT, UPDATE, DELETE
+- ✅ Distributed transactions (2PC)
+- ✅ Transaction control (BEGIN, COMMIT, ROLLBACK)
+- ✅ Range-based data partitioning
 
-See [Phase 2 Progress Report](docs/PHASE2-PROGRESS.md) for details.
+See [Phase 2 Summary](docs/PHASE2-SUMMARY.md) for details.
 
 ## 🎯 Core Principles
 

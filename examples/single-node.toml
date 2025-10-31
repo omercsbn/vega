@@ -1,0 +1,45 @@
+# VEGA Single-Node Configuration
+#
+# This configuration starts a single VEGA node suitable for development and testing.
+# For production clusters, see cluster-*.toml examples.
+
+# Unique node ID in the cluster (must be > 0)
+node_id = 1
+
+# PostgreSQL protocol bind address
+# Clients connect to this address (e.g., psql -h 127.0.0.1 -p 15432)
+pg_bind_addr = "127.0.0.1:15432"
+
+# Raft protocol bind address  
+# Other VEGA nodes connect here for consensus
+raft_bind_addr = "127.0.0.1:7001"
+
+# Data directory for persistent storage
+data_dir = "./data/node1"
+
+# Raft peers (empty for single-node mode)
+raft_peers = []
+
+[storage]
+# Maximum memtable size before flush (bytes)
+memtable_size = 67108864  # 64 MB
+
+# SSTable block size (bytes)
+block_size = 4096  # 4 KB
+
+# Enable compression
+compression = true
+
+[transaction]
+# Transaction timeout (seconds)
+timeout_secs = 30
+
+# Maximum concurrent transactions
+max_concurrent = 1000
+
+[metrics]
+# Enable Prometheus metrics
+enabled = true
+
+# Metrics HTTP endpoint
+bind_addr = "127.0.0.1:9090"

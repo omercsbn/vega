@@ -1,0 +1,26 @@
+# VEGA 3-Node Cluster - Node 3
+node_id = 3
+pg_bind_addr = "127.0.0.1:5434"
+raft_bind_addr = "127.0.0.1:7003"
+data_dir = "./data/node3"
+
+[[raft_peers]]
+node_id = 1
+raft_addr = "127.0.0.1:7001"
+
+[[raft_peers]]
+node_id = 2
+raft_addr = "127.0.0.1:7002"
+
+[storage]
+memtable_size = 67108864
+block_size = 4096
+compression = true
+
+[transaction]
+timeout_secs = 30
+max_concurrent = 1000
+
+[metrics]
+enabled = true
+bind_addr = "127.0.0.1:9093"
