@@ -21,6 +21,10 @@ pub struct ServerConfig {
     /// Raft peers in the cluster
     pub raft_peers: Vec<RaftPeer>,
 
+    /// Authentication configuration
+    #[serde(default)]
+    pub auth: AuthConfig,
+
     /// Storage configuration
     #[serde(default)]
     pub storage: StorageConfig,
@@ -32,6 +36,32 @@ pub struct ServerConfig {
     /// Metrics configuration
     #[serde(default)]
     pub metrics: MetricsConfig,
+}
+
+/// Authentication configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AuthConfig {
+    /// Authentication mode: "trust" (no password) or "password" (password required)
+    #[serde(default = "default_auth_mode")]
+    pub mode: String,
+
+    /// Default username
+    #[serde(default = "default_username")]
+    pub username: String,
+
+    /// Default password (empty for trust mode)
+    #[serde(default)]
+    pub password: String,
+}
+
+impl Default for AuthConfig {
+    fn default() -> Self {
+        Self {
+            mode: "trust".to_string(),
+            username: "vega".to_string(),
+            password: String::new(),
+        }
+    }
 }
 
 /// Raft peer configuration
@@ -92,6 +122,7 @@ impl Default for ServerConfig {
             raft_bind_addr: "127.0.0.1:7001".to_string(),
             data_dir: PathBuf::from("./data"),
             raft_peers: vec![],
+            auth: AuthConfig::default(),
             storage: StorageConfig::default(),
             transaction: TransactionConfig::default(),
             metrics: MetricsConfig::default(),
@@ -150,6 +181,14 @@ fn default_metrics_addr() -> String {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_auth_mode() -> String {
+    "trust".to_string()
+}
+
+fn default_username() -> String {
+    "vega".to_string()
 }
 
 impl ServerConfig {
@@ -212,6 +251,14 @@ impl ServerConfig {
         }
         if self.transaction.max_concurrent == 0 {
             bail!("transaction.max_concurrent must be greater than 0");
+        }
+
+        // Validate auth config
+        if self.auth.mode != "trust" && self.auth.mode != "password" {
+            bail!("auth.mode must be 'trust' or 'password'");
+        }
+        if self.auth.mode == "password" && self.auth.password.is_empty() {
+            bail!("auth.password cannot be empty when auth.mode is 'password'");
         }
 
         Ok(())

@@ -1,12 +1,37 @@
-# VEGA — Planet-Scale Distributed Database
+# 🌟 VEGA — Planet-Scale Distributed SQL Database
+
+<div align="center">
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.75+-orange.svg)](https://www.rust-lang.org/)
 [![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)](.)
 [![Tests](https://img.shields.io/badge/tests-82%2F82-success.svg)](.)
-[![Phase](https://img.shields.io/badge/phase-2%20complete-success.svg)](docs/PHASE2-COMPLETE.md)
+[![Phase](https://img.shields.io/badge/phase-2.5%20complete-success.svg)](docs/PHASE2.5-SERVER-COMPLETE.md)
+[![Performance](https://img.shields.io/badge/performance-969%20qps-blue.svg)](examples/test-db-operations.py)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](.)
 
-**VEGA** is a globally distributed, ACID-compliant, PostgreSQL-compatible database built for planet-scale applications. It combines the familiarity of PostgreSQL's wire protocol with the distributed architecture of systems like Google Spanner and CockroachDB.
+**A PostgreSQL-compatible distributed database built in Rust**  
+*Raft consensus • MVCC transactions • Hybrid Logical Clocks • 2PC coordination*
+
+**Version 0.1.0** • **Author:** [Ömercan Sabun](https://github.com/omercansabun) • **License:** Apache 2.0
+
+[Quick Start](#-quick-start) • [Architecture](#-architecture) • [Roadmap](#-roadmap) • [📚 Detailed Docs](README-DETAILED.md)
+
+</div>
+
+---
+
+## 📖 What is VEGA?
+
+**VEGA** is a globally distributed, ACID-compliant, PostgreSQL-compatible SQL database designed for planet-scale applications. Built from scratch in Rust, it combines:
+
+- 🔄 **Raft Consensus** for strongly consistent replication
+- ⏱️ **Hybrid Logical Clocks** for distributed timestamp ordering (no atomic clocks needed!)
+- 🔐 **2PC Transactions** for multi-range ACID guarantees
+- 🐘 **PostgreSQL Wire Protocol** - use any PostgreSQL client (psql, DBeaver, etc.)
+- ⚡ **High Performance** - 969 queries/sec, 651 inserts/sec (tested)
+
+Think **CockroachDB** meets **Google Spanner** — but open source and understandable! 🚀
 
 ## � Quick Start
 

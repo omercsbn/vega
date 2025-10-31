@@ -20,6 +20,15 @@ data_dir = "./data/node1"
 # Raft peers (empty for single-node mode)
 raft_peers = []
 
+[auth]
+# Authentication mode: "trust" (no password) or "password" (password required)
+mode = "trust"
+
+# Default user credentials (only used when mode = "password")
+# In production, use encrypted passwords and external auth systems
+username = "vega"
+password = "vega"  # Default: vega/vega for development. Leave empty for trust mode.
+
 [storage]
 # Maximum memtable size before flush (bytes)
 memtable_size = 67108864  # 64 MB

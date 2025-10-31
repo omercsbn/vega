@@ -5,7 +5,13 @@ Welcome to VEGA - A distributed SQL database built in Rust!
 ## Prerequisites
 
 - Rust 1.75 or higher
-- PostgreSQL client (`psql`) for testing
+- PostgreSQL client (`psql`) - **Optional** (see [CONNECTING.md](CONNECTING.md) for alternatives)
+
+> **Note:** If you don't have `psql` installed, see **[docs/CONNECTING.md](CONNECTING.md)** for:
+> - How to install PostgreSQL client tools
+> - GUI client alternatives (DBeaver, pgAdmin)
+> - Programming language client examples
+> - Quick connection test script
 
 ## Single-Node Quick Start
 
@@ -25,17 +31,32 @@ You should see:
 ```
 🚀 Starting VEGA Distributed SQL Database
 ✅ VEGA server started successfully
-📡 PostgreSQL protocol listening on 127.0.0.1:5432
-Connect with: psql -h 127.0.0.1 -p 5432 -U vega -d vega
+📡 PostgreSQL protocol listening on 127.0.0.1:15432
+Connect with: psql -h 127.0.0.1 -p 15432 -U vega -d vega
 ```
 
-### 3. Connect with psql
+### 3. Verify Connection (Optional)
+
+If you don't have `psql` yet, you can test the connection:
 
 ```powershell
-psql -h 127.0.0.1 -p 5432 -U vega -d vega
+.\examples\test-connection.ps1
 ```
 
-### 4. Try Some SQL
+This will verify the server is listening and ready to accept connections.
+
+### 4. Connect with psql
+
+```powershell
+# Note: Uses port 15432 (not 5432)
+psql -h 127.0.0.1 -p 15432 -U vega -d vega
+
+# No password needed - just press Enter if prompted
+```
+
+> **Troubleshooting:** If `psql` is not found, see [CONNECTING.md](CONNECTING.md) for installation instructions.
+
+### 5. Try Some SQL
 
 ```sql
 -- Basic SELECT

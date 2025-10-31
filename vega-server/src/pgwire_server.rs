@@ -81,6 +81,7 @@ impl PgWireServer {
 async fn handle_connection(mut socket: TcpStream, executor: Arc<QueryExecutor>) -> Result<()> {
     let mut buffer = BytesMut::with_capacity(8192);
     let mut state = ConnectionState::Startup;
+    let mut ssl_handled = false;
 
     loop {
         // Read from socket
@@ -93,24 +94,45 @@ async fn handle_connection(mut socket: TcpStream, executor: Arc<QueryExecutor>) 
         while buffer.remaining() > 0 {
             match state {
                 ConnectionState::Startup => {
-                    if buffer.len() < 4 {
-                        break; // Need more data
+                    if buffer.len() < 8 {
+                        break; // Need more data for SSL or startup
                     }
 
-                    // Read message length
+                    // Check for SSL request (magic number 80877103)
+                    if !ssl_handled && buffer.len() >= 8 {
+                        let msg_len = u32::from_be_bytes([buffer[0], buffer[1], buffer[2], buffer[3]]) as usize;
+                        let protocol = u32::from_be_bytes([buffer[4], buffer[5], buffer[6], buffer[7]]);
+                        
+                        if protocol == 80877103 {
+                            // SSL request - decline with 'N'
+                            debug!("SSL request received - declining (not supported)");
+                            buffer.advance(8);
+                            socket.write_all(&[b'N']).await?;
+                            ssl_handled = true;
+                            continue;
+                        }
+                    }
+
+                    // Read startup message length
                     let msg_len = u32::from_be_bytes([buffer[0], buffer[1], buffer[2], buffer[3]]) as usize;
 
                     if buffer.len() < msg_len {
                         break; // Need more data
                     }
 
-                    // Handle startup message
+                    // Parse protocol version
+                    let protocol = u32::from_be_bytes([buffer[4], buffer[5], buffer[6], buffer[7]]);
+                    debug!("Startup message: len={}, protocol={}", msg_len, protocol);
+
+                    // Skip the entire startup message
                     buffer.advance(msg_len);
 
-                    // Send authentication OK
+                    debug!("Sending authentication sequence...");
+                    
+                    // Send AuthenticationOk (type 0 = no authentication required)
                     send_authentication_ok(&mut socket).await?;
 
-                    // Send parameter status messages
+                    // Send server parameters
                     send_parameter_status(&mut socket, "server_version", "14.0 (VEGA 0.1.0)").await?;
                     send_parameter_status(&mut socket, "server_encoding", "UTF8").await?;
                     send_parameter_status(&mut socket, "client_encoding", "UTF8").await?;
@@ -183,11 +205,13 @@ async fn handle_connection(mut socket: TcpStream, executor: Arc<QueryExecutor>) 
 /// Send AuthenticationOk message
 async fn send_authentication_ok(socket: &mut TcpStream) -> Result<()> {
     let mut buf = BytesMut::with_capacity(9);
-    buf.put_u8(b'R'); // Authentication message
-    buf.put_u32(8);   // Length
-    buf.put_u32(0);   // AuthenticationOk
+    buf.put_u8(b'R');  // Authentication message type
+    buf.put_u32(8);    // Message length (4 bytes for length + 4 bytes for auth type)
+    buf.put_u32(0);    // Auth type: 0 = AuthenticationOk (no password required)
 
     socket.write_all(&buf).await?;
+    socket.flush().await?;  // Make sure it's sent immediately
+    debug!("Sent AuthenticationOk");
     Ok(())
 }
 
@@ -202,17 +226,20 @@ async fn send_parameter_status(socket: &mut TcpStream, name: &str, value: &str) 
     buf.put_u8(0);
 
     socket.write_all(&buf).await?;
+    debug!("Sent ParameterStatus: {}={}", name, value);
     Ok(())
 }
 
 /// Send ReadyForQuery message
 async fn send_ready_for_query(socket: &mut TcpStream, status: u8) -> Result<()> {
     let mut buf = BytesMut::with_capacity(6);
-    buf.put_u8(b'Z'); // ReadyForQuery
-    buf.put_u32(5);   // Length
+    buf.put_u8(b'Z');   // ReadyForQuery message type
+    buf.put_u32(5);     // Message length (4 bytes for length + 1 byte for status)
     buf.put_u8(status); // Transaction status: 'I' = idle, 'T' = in transaction, 'E' = error
 
     socket.write_all(&buf).await?;
+    socket.flush().await?;
+    debug!("Sent ReadyForQuery (status: {})", status as char);
     Ok(())
 }
 
