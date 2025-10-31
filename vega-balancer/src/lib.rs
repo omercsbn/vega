@@ -8,7 +8,6 @@
 
 // Placeholder for Phase 2
 // TODO: Implement:
-// - Range split/merge logic
 // - Lease acquisition and transfer
 // - Placement policies (rack/az/region aware)
 // - Rebalancing triggers and execution
@@ -16,6 +15,7 @@
 pub mod range;
 pub mod lease;
 pub mod placement;
+pub mod split;
 
 #[cfg(test)]
 mod tests {
