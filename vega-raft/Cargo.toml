@@ -25,6 +25,7 @@ chrono = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+futures = "0.3"
 
 [build-dependencies]
 tonic-build = { workspace = true }
