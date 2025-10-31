@@ -1515,9 +1515,9 @@ limitations under the License.
 **Ömercan Sabun** is a distributed systems engineer passionate about building scalable, fault-tolerant databases. VEGA represents a journey to understand and implement the core concepts behind modern distributed databases like CockroachDB and Google Spanner.
 
 **Connect:**
-- 💼 LinkedIn: Coming soon
+- 💼 LinkedIn: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
 - 🐙 GitHub: [@omercansabun](https://github.com/omercansabun)
-- 📧 Email: Coming soon
+- 📧 Email: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
 
 **Why I built VEGA:**
 > "I wanted to deeply understand how distributed databases work - not just theoretically, but by actually building one from scratch. VEGA is the result of countless hours studying papers, reading source code, and implementing complex distributed systems concepts in Rust. My goal is to make distributed database technology accessible and understandable to everyone."
@@ -1549,6 +1549,8 @@ Built with amazing Rust crates:
 ## 📞 Contact & Community
 
 - **Author**: Ömercan Sabun
+- **Email**: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
+- **LinkedIn**: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
 - **GitHub**: [https://github.com/omercansabun/vega](https://github.com/omercansabun/vega)
 - **Issues**: [Report bugs](https://github.com/omercansabun/vega/issues)
 - **Discussions**: [Ask questions](https://github.com/omercansabun/vega/discussions)

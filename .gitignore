@@ -2,7 +2,6 @@
 /target/
 **/*.rs.bk
 *.pdb
-Cargo.lock
 
 # IDE
 .vscode/
@@ -32,3 +31,20 @@ temp/
 # Test outputs
 *.profdata
 *.profraw
+
+# Test scripts and temporary files
+examples/test-*.py
+examples/test-*.ps1
+examples/simple-test.ps1
+examples/*.pyc
+examples/__pycache__/
+
+# Keep example configs and demo files
+!examples/single-node.toml
+!examples/cluster-*.toml
+!examples/demo.sql
+
+# Backup and temporary markdown files
+*.md.bak
+*.md.tmp
+*-backup.md
