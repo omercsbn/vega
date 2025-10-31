@@ -12,6 +12,7 @@ serde = { workspace = true }
 tracing = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
+sqlparser = "0.52"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
