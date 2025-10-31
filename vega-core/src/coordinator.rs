@@ -686,4 +686,159 @@ mod tests {
         assert!(group_ids.contains(&1));
         assert!(group_ids.contains(&2));
     }
+
+    #[tokio::test]
+    async fn test_concurrent_transactions_no_conflict() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let coordinator = Arc::new(TransactionCoordinator::new(clock, storage));
+
+        // Two transactions on different keys (no conflict)
+        let coord1 = Arc::clone(&coordinator);
+        let coord2 = Arc::clone(&coordinator);
+
+        let handle1 = tokio::spawn(async move {
+            let txn_id = coord1.begin().await.unwrap();
+            let writes = vec![Write {
+                key: b"key1".to_vec(),
+                value: Some(b"value1".to_vec()),
+            }];
+            coord1.prewrite(txn_id, writes).await.unwrap();
+            coord1.commit(txn_id).await.unwrap();
+            txn_id
+        });
+
+        let handle2 = tokio::spawn(async move {
+            let txn_id = coord2.begin().await.unwrap();
+            let writes = vec![Write {
+                key: b"key2".to_vec(),
+                value: Some(b"value2".to_vec()),
+            }];
+            coord2.prewrite(txn_id, writes).await.unwrap();
+            coord2.commit(txn_id).await.unwrap();
+            txn_id
+        });
+
+        let txn1 = handle1.await.unwrap();
+        let txn2 = handle2.await.unwrap();
+
+        // Both transactions should succeed
+        let state1 = coordinator.get_state(txn1).await.unwrap();
+        let state2 = coordinator.get_state(txn2).await.unwrap();
+
+        assert!(matches!(state1, TxnState::Committed { .. }));
+        assert!(matches!(state2, TxnState::Committed { .. }));
+    }
+
+    #[tokio::test]
+    async fn test_abort_clears_state() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let coordinator = TransactionCoordinator::new(clock, storage);
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        let writes = vec![Write {
+            key: b"key1".to_vec(),
+            value: Some(b"value1".to_vec()),
+        }];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        
+        // Abort should work even after prewrite
+        coordinator.abort(txn_id, "Test abort".to_string()).await.unwrap();
+
+        let state = coordinator.get_state(txn_id).await.unwrap();
+        assert!(matches!(state, TxnState::Aborted { .. }));
+    }
+
+    #[tokio::test]
+    async fn test_transaction_id_increment() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let coordinator = TransactionCoordinator::new(clock, storage);
+
+        let txn1 = coordinator.begin().await.unwrap();
+        let txn2 = coordinator.begin().await.unwrap();
+        let txn3 = coordinator.begin().await.unwrap();
+
+        assert_eq!(txn1, 1);
+        assert_eq!(txn2, 2);
+        assert_eq!(txn3, 3);
+    }
+
+    #[tokio::test]
+    async fn test_multiple_writes_same_transaction() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let mock_raft = Arc::new(MockRaftGroupManager::new());
+        
+        let coordinator = TransactionCoordinator::with_raft(
+            clock,
+            storage,
+            mock_raft.clone(),
+        );
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        // Multiple writes in one transaction
+        let writes = vec![
+            Write {
+                key: b"key1".to_vec(),
+                value: Some(b"value1".to_vec()),
+            },
+            Write {
+                key: b"key2".to_vec(),
+                value: Some(b"value2".to_vec()),
+            },
+            Write {
+                key: b"key3".to_vec(),
+                value: Some(b"value3".to_vec()),
+            },
+        ];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        coordinator.commit(txn_id).await.unwrap();
+
+        let state = coordinator.get_state(txn_id).await.unwrap();
+        assert!(matches!(state, TxnState::Committed { .. }));
+    }
+
+    #[tokio::test]
+    async fn test_empty_write_set() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let coordinator = TransactionCoordinator::new(clock, storage);
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        // Empty write set should succeed
+        let writes = vec![];
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        coordinator.commit(txn_id).await.unwrap();
+
+        let state = coordinator.get_state(txn_id).await.unwrap();
+        assert!(matches!(state, TxnState::Committed { .. }));
+    }
+
+    #[tokio::test]
+    async fn test_delete_operation() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let coordinator = TransactionCoordinator::new(clock, storage);
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        // Delete is represented as None value
+        let writes = vec![Write {
+            key: b"key1".to_vec(),
+            value: None, // Delete
+        }];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        coordinator.commit(txn_id).await.unwrap();
+
+        let state = coordinator.get_state(txn_id).await.unwrap();
+        assert!(matches!(state, TxnState::Committed { .. }));
+    }
 }
