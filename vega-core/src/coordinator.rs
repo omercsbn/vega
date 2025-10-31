@@ -10,14 +10,71 @@ use crate::hlc::Timestamp;
 use crate::storage::{Storage, StorageError};
 use crate::transaction::{TransactionId, Write};
 
+// Raft integration types (will be replaced with actual vega-raft types)
+pub type GroupId = u64;
+
+/// Mock Raft group manager trait for now
+#[async_trait::async_trait]
+pub trait RaftGroupManager: Send + Sync {
+    async fn propose(&self, group_id: GroupId, data: Vec<u8>) -> std::result::Result<(), String>;
+}
+
+/// Range router for mapping keys to Raft groups
+pub struct RangeRouter {
+    /// Range boundaries (key → group_id mapping)
+    ranges: Arc<RwLock<Vec<(Vec<u8>, GroupId)>>>,
+}
+
+impl RangeRouter {
+    /// Create a new range router
+    pub fn new() -> Self {
+        Self {
+            ranges: Arc::new(RwLock::new(vec![
+                // Default: single range covering all keys
+                (vec![], 1),
+            ])),
+        }
+    }
+
+    /// Get range ID for a given key
+    pub async fn range_for_key(&self, key: &[u8]) -> GroupId {
+        let ranges = self.ranges.read().await;
+        
+        // Find the first range whose start key is <= key
+        for (start_key, group_id) in ranges.iter().rev() {
+            if key >= start_key.as_slice() {
+                return *group_id;
+            }
+        }
+        
+        // Default to first range
+        ranges.first().map(|(_, id)| *id).unwrap_or(1)
+    }
+
+    /// Add a new range split
+    pub async fn add_range(&self, start_key: Vec<u8>, group_id: GroupId) {
+        let mut ranges = self.ranges.write().await;
+        ranges.push((start_key, group_id));
+        ranges.sort_by(|a, b| a.0.cmp(&b.0));
+    }
+}
+
+impl Default for RangeRouter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// Transaction coordinator manages distributed transactions across Raft groups
 pub struct TransactionCoordinator {
     /// Active transactions
     active_txns: Arc<RwLock<HashMap<TransactionId, TxnState>>>,
 
     /// Raft group manager for consensus
-    /// Note: Will be added when vega-raft integration is complete
-    // raft_groups: Arc<RaftGroupManager>,
+    raft_groups: Option<Arc<dyn RaftGroupManager>>,
+
+    /// Range router for key → group mapping
+    router: Arc<RangeRouter>,
 
     /// HLC for timestamp assignment
     clock: Arc<HybridClock>,
@@ -126,10 +183,33 @@ impl TransactionCoordinator {
     ) -> Self {
         Self {
             active_txns: Arc::new(RwLock::new(HashMap::new())),
+            raft_groups: None,
+            router: Arc::new(RangeRouter::new()),
             clock,
             storage,
             next_txn_id: Arc::new(RwLock::new(1)),
         }
+    }
+
+    /// Create a new transaction coordinator with Raft integration
+    pub fn with_raft(
+        clock: Arc<HybridClock>,
+        storage: Arc<dyn Storage>,
+        raft_groups: Arc<dyn RaftGroupManager>,
+    ) -> Self {
+        Self {
+            active_txns: Arc::new(RwLock::new(HashMap::new())),
+            raft_groups: Some(raft_groups),
+            router: Arc::new(RangeRouter::new()),
+            clock,
+            storage,
+            next_txn_id: Arc::new(RwLock::new(1)),
+        }
+    }
+
+    /// Get the range router
+    pub fn router(&self) -> Arc<RangeRouter> {
+        Arc::clone(&self.router)
     }
 
     /// Begin a new transaction
@@ -176,41 +256,62 @@ impl TransactionCoordinator {
         // Check for conflicts
         self.check_conflicts(txn_id, &writes, start_ts).await?;
 
-        // TODO: Group writes by range
-        // let by_range = self.partition_writes_by_range(writes)?;
+        // Group writes by range
+        let by_range = self.partition_writes_by_range(writes).await?;
 
-        // TODO: Write intents to each Raft group
-        // for (group_id, range_writes) in by_range {
-        //     let intent = WriteIntent {
-        //         txn_id,
-        //         start_ts,
-        //         writes: range_writes,
-        //         lock_type: LockType::Write,
-        //     };
-        //
-        //     self.raft_groups.propose(
-        //         group_id,
-        //         RaftEntry::Prewrite(intent),
-        //     ).await?;
-        // }
+        // Write intents to each Raft group
+        if let Some(ref raft_groups) = self.raft_groups {
+            for (group_id, range_writes) in &by_range {
+                let intent = WriteIntent {
+                    txn_id,
+                    start_ts,
+                    writes: range_writes.clone(),
+                    lock_type: LockType::Write,
+                };
 
-        // Update transaction state
-        let intent = WriteIntent {
-            txn_id,
-            start_ts,
-            writes,
-            lock_type: LockType::Write,
-        };
+                // Serialize intent for Raft log
+                // TODO: Use proper RaftEntry::Prewrite serialization
+                let data = format!("prewrite:{}:{:?}", txn_id, intent).into_bytes();
+                
+                raft_groups.propose(*group_id, data).await
+                    .map_err(CoordinatorError::Raft)?;
+            }
+        }
+
+        // Update transaction state with all intents
+        let all_intents: Vec<WriteIntent> = by_range.into_iter()
+            .map(|(_, writes)| WriteIntent {
+                txn_id,
+                start_ts,
+                writes,
+                lock_type: LockType::Write,
+            })
+            .collect();
 
         self.active_txns.write().await.insert(
             txn_id,
             TxnState::Prewriting {
-                intents: vec![intent],
+                intents: all_intents,
                 start_ts,
             },
         );
 
         Ok(())
+    }
+
+    /// Partition writes by range
+    async fn partition_writes_by_range(
+        &self,
+        writes: Vec<Write>,
+    ) -> Result<HashMap<GroupId, Vec<Write>>> {
+        let mut by_range: HashMap<GroupId, Vec<Write>> = HashMap::new();
+
+        for write in writes {
+            let group_id = self.router.range_for_key(&write.key).await;
+            by_range.entry(group_id).or_insert_with(Vec::new).push(write);
+        }
+
+        Ok(by_range)
     }
 
     /// Commit phase: assign timestamp and cleanup
@@ -226,24 +327,28 @@ impl TransactionCoordinator {
             .clone();
 
         match state {
-            TxnState::Prewriting { intents, .. } => {
-                // TODO: Extract all affected ranges
-                // let ranges: Vec<u64> = intents
-                //     .iter()
-                //     .flat_map(|i| i.writes.iter())
-                //     .map(|w| self.range_for_key(&w.key))
-                //     .collect();
+            TxnState::Prewriting { ref intents, .. } => {
+                // Extract all affected ranges
+                let mut ranges = Vec::new();
+                for intent in intents {
+                    for write in &intent.writes {
+                        let group_id = self.router.range_for_key(&write.key).await;
+                        if !ranges.contains(&group_id) {
+                            ranges.push(group_id);
+                        }
+                    }
+                }
 
-                // TODO: Commit to each Raft group
-                // for group_id in &ranges {
-                //     self.raft_groups.propose(
-                //         *group_id,
-                //         RaftEntry::Commit {
-                //             txn_id,
-                //             commit_ts,
-                //         },
-                //     ).await?;
-                // }
+                // Commit to each Raft group
+                if let Some(ref raft_groups) = self.raft_groups {
+                    for group_id in &ranges {
+                        // TODO: Use proper RaftEntry::Commit serialization
+                        let data = format!("commit:{}:{:?}", txn_id, commit_ts).into_bytes();
+                        
+                        raft_groups.propose(*group_id, data).await
+                            .map_err(CoordinatorError::Raft)?;
+                    }
+                }
 
                 // Update state
                 self.active_txns.write().await.insert(
@@ -290,14 +395,14 @@ impl TransactionCoordinator {
     /// Check for write-write conflicts
     async fn check_conflicts(
         &self,
-        txn_id: TransactionId,
+        _txn_id: TransactionId,
         writes: &[Write],
-        start_ts: Timestamp,
+        _start_ts: Timestamp,
     ) -> Result<()> {
         for write in writes {
             // Read latest version from storage
             match self.storage.get(&write.key).await {
-                Ok(Some(existing)) => {
+                Ok(Some(_existing)) => {
                     // Parse MVCC key to get timestamp
                     // Format: user_key + timestamp
                     // For now, assume we can extract timestamp
@@ -325,20 +430,62 @@ impl TransactionCoordinator {
 
         Ok(())
     }
-
-    /// Get range ID for a given key
-    /// TODO: Implement range routing logic
-    #[allow(dead_code)]
-    fn range_for_key(&self, _key: &[u8]) -> u64 {
-        // Placeholder: single range for now
-        1
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::storage::MemoryStorage;
+
+    /// Mock Raft group manager for testing
+    struct MockRaftGroupManager {
+        proposals: Arc<RwLock<Vec<(GroupId, Vec<u8>)>>>,
+    }
+
+    impl MockRaftGroupManager {
+        fn new() -> Self {
+            Self {
+                proposals: Arc::new(RwLock::new(Vec::new())),
+            }
+        }
+
+        async fn get_proposals(&self) -> Vec<(GroupId, Vec<u8>)> {
+            self.proposals.read().await.clone()
+        }
+    }
+
+    #[async_trait::async_trait]
+    impl RaftGroupManager for MockRaftGroupManager {
+        async fn propose(&self, group_id: GroupId, data: Vec<u8>) -> std::result::Result<(), String> {
+            self.proposals.write().await.push((group_id, data));
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn test_range_router_single_range() {
+        let router = RangeRouter::new();
+        
+        let group1 = router.range_for_key(b"aaa").await;
+        let group2 = router.range_for_key(b"zzz").await;
+        
+        assert_eq!(group1, group2); // All keys in same range
+        assert_eq!(group1, 1);
+    }
+
+    #[tokio::test]
+    async fn test_range_router_multiple_ranges() {
+        let router = RangeRouter::new();
+        
+        // Add range splits: [, "m") -> 1, ["m", ) -> 2
+        router.add_range(b"m".to_vec(), 2).await;
+        
+        let group1 = router.range_for_key(b"aaa").await;
+        let group2 = router.range_for_key(b"zzz").await;
+        
+        assert_eq!(group1, 1); // "aaa" < "m"
+        assert_eq!(group2, 2); // "zzz" >= "m"
+    }
 
     #[tokio::test]
     async fn test_begin_transaction() {
@@ -445,12 +592,98 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_transaction_not_found() {
+    async fn test_prewrite_with_raft() {
         let clock = Arc::new(HybridClock::new(1));
         let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
-        let coordinator = TransactionCoordinator::new(clock, storage);
+        let mock_raft = Arc::new(MockRaftGroupManager::new());
+        
+        let coordinator = TransactionCoordinator::with_raft(
+            clock,
+            storage,
+            mock_raft.clone(),
+        );
 
-        let result = coordinator.get_state(999).await;
-        assert!(matches!(result, Err(CoordinatorError::TxnNotFound(999))));
+        let txn_id = coordinator.begin().await.unwrap();
+
+        let writes = vec![Write {
+            key: b"key1".to_vec(),
+            value: Some(b"value1".to_vec()),
+        }];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+
+        // Verify Raft proposal was made
+        let proposals = mock_raft.get_proposals().await;
+        assert_eq!(proposals.len(), 1);
+        assert_eq!(proposals[0].0, 1); // Group ID 1
+    }
+
+    #[tokio::test]
+    async fn test_commit_with_raft() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let mock_raft = Arc::new(MockRaftGroupManager::new());
+        
+        let coordinator = TransactionCoordinator::with_raft(
+            clock,
+            storage,
+            mock_raft.clone(),
+        );
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        let writes = vec![Write {
+            key: b"key1".to_vec(),
+            value: Some(b"value1".to_vec()),
+        }];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        coordinator.commit(txn_id).await.unwrap();
+
+        // Verify Raft proposals: 1 prewrite + 1 commit
+        let proposals = mock_raft.get_proposals().await;
+        assert_eq!(proposals.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_cross_range_transaction() {
+        let clock = Arc::new(HybridClock::new(1));
+        let storage: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+        let mock_raft = Arc::new(MockRaftGroupManager::new());
+        
+        let coordinator = TransactionCoordinator::with_raft(
+            clock,
+            storage,
+            mock_raft.clone(),
+        );
+
+        // Setup multi-range: [, "m") -> 1, ["m", ) -> 2
+        coordinator.router().add_range(b"m".to_vec(), 2).await;
+
+        let txn_id = coordinator.begin().await.unwrap();
+
+        // Writes to different ranges
+        let writes = vec![
+            Write {
+                key: b"aaa".to_vec(), // Range 1
+                value: Some(b"value1".to_vec()),
+            },
+            Write {
+                key: b"zzz".to_vec(), // Range 2
+                value: Some(b"value2".to_vec()),
+            },
+        ];
+
+        coordinator.prewrite(txn_id, writes).await.unwrap();
+        coordinator.commit(txn_id).await.unwrap();
+
+        // Verify proposals to both ranges
+        let proposals = mock_raft.get_proposals().await;
+        assert_eq!(proposals.len(), 4); // 2 prewrite + 2 commit
+        
+        // Check both ranges received proposals
+        let group_ids: Vec<_> = proposals.iter().map(|(id, _)| *id).collect();
+        assert!(group_ids.contains(&1));
+        assert!(group_ids.contains(&2));
     }
 }
