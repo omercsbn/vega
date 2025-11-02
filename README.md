@@ -17,7 +17,7 @@
 
 [Quick Start](#quick-start) • [Architecture](#architecture) • [Progress](#development-progress) • [Roadmap](#roadmap) • [Documentation](docs/)
 
-![VEGA Banner](https://via.placeholder.com/800x200/1976D2/FFFFFF?text=VEGA+Distributed+Database)
+![VEGA Banner](assets/images/vega-banner.png)
 
 </div>
 
@@ -258,17 +258,17 @@ graph TB
 ```
 
 **Next milestones:**
-1. ⚡ **DDL Engine** - CREATE/ALTER/DROP TABLE support
-2. 📚 **Schema Catalog** - pg_catalog system tables (DBeaver compatibility!)
-3. 🔍 **Query Optimizer** - Cost-based query planning
-4. 💾 **RocksDB Persistence** - Durable storage, crash recovery
-5. 🌐 **Multi-Node Cluster** - 3-node Raft cluster testing
+1. **DDL Engine** - CREATE/ALTER/DROP TABLE support
+2. **Schema Catalog** - pg_catalog system tables (DBeaver compatibility!)
+3. **Query Optimizer** - Cost-based query planning
+4. **RocksDB Persistence** - Durable storage, crash recovery
+5. **Multi-Node Cluster** - 3-node Raft cluster testing
 
-📋 **Full details:** [Phase 3 Roadmap](docs/PHASE3-ROADMAP.md)
+ **Full details:** [Phase 3 Roadmap](docs/PHASE3-ROADMAP.md)
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### System Overview
 
@@ -438,7 +438,7 @@ graph TB
 
 ---
 
-## 📦 Component Deep Dive
+## Component Deep Dive
 
 ### 1️⃣ **vega-server** - PostgreSQL Wire Protocol Server
 
@@ -1145,7 +1145,7 @@ impl MetadataService {
 
 ---
 
-## 📊 Performance Benchmarks
+##  Performance Benchmarks
 
 **Test Environment:**
 - **OS**: Windows 11 Pro
@@ -1226,7 +1226,7 @@ graph LR
 
 ---
 
-## 🚀 Development Progress
+##  Development Progress
 
 ### What We've Built (Phase 1-2.5)
 
