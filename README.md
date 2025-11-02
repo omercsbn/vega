@@ -13,7 +13,7 @@
 **A PostgreSQL-compatible distributed database built in Rust**  
 *Raft consensus • MVCC transactions • Hybrid Logical Clocks • 2PC coordination*
 
-**Version 0.1.0** • **Author:** [Ömercan Sabun](https://github.com/omercansabun) • **License:** Apache 2.0
+**Version 0.1.0** • **Author:** [Ömercan Sabun](https://github.com/omercsbn) • **License:** Apache 2.0
 
 [Quick Start](#quick-start) • [Architecture](#architecture) • [Progress](#development-progress) • [Roadmap](#roadmap) • [Documentation](docs/)
 
@@ -1431,7 +1431,7 @@ VEGA is actively developed and welcomes contributions!
 
 ```powershell
 # Clone repository
-git clone https://github.com/yourusername/vega.git
+git clone https://github.com/omercsbn/vega.git
 cd vega
 
 # Install Rust (if needed)
@@ -1521,7 +1521,7 @@ limitations under the License.
 
 **Connect:**
 - LinkedIn: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
-- GitHub: [@omercansabun](https://github.com/omercansabun)
+- GitHub: [@omercsbn](https://github.com/omercsbn)
 - Email: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
 
 **Why I built VEGA:**
@@ -1556,9 +1556,9 @@ Built with amazing Rust crates:
 - **Author**: Ömercan Sabun
 - **Email**: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
 - **LinkedIn**: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
-- **GitHub**: [https://github.com/omercansabun/vega](https://github.com/omercansabun/vega)
-- **Issues**: [Report bugs](https://github.com/omercansabun/vega/issues)
-- **Discussions**: [Ask questions](https://github.com/omercansabun/vega/discussions)
+- **GitHub**: [https://github.com/omercsbn/vega](https://github.com/omercsbn/vega)
+- **Issues**: [Report bugs](https://github.com/omercsbn/vega/issues)
+- **Discussions**: [Ask questions](https://github.com/omercsbn/vega/discussions)
 - **Version**: 0.1.0 (Phase 2.5 Complete)
 
 ---
