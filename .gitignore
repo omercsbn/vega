@@ -53,3 +53,12 @@ examples/__pycache__/
 README-DETAILED.md
 README-*.md
 !README.md
+
+# Development notes and duplicate documentation (keep local only)
+SUMMARY.md
+docs/SESSION-SUMMARY.md
+docs/PROGRESS-PHASE1.md
+docs/PHASE2-PROGRESS.md
+docs/PHASE2-ROADMAP.md
+docs/CONNECTING.md
+docs/PSQL-CONNECTION-GUIDE.md
