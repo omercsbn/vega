@@ -1,4 +1,4 @@
-# 🌟 VEGA — Planet-Scale Distributed SQL Database
+# VEGA — Planet-Scale Distributed SQL Database
 
 <div align="center">
 
@@ -15,7 +15,7 @@
 
 **Version 0.1.0** • **Author:** [Ömercan Sabun](https://github.com/omercansabun) • **License:** Apache 2.0
 
-[Quick Start](#-quick-start) • [Architecture](#-architecture) • [Progress](#-development-progress) • [Roadmap](#-roadmap) • [Documentation](docs/)
+[Quick Start](#quick-start) • [Architecture](#architecture) • [Progress](#development-progress) • [Roadmap](#roadmap) • [Documentation](docs/)
 
 ![VEGA Banner](https://via.placeholder.com/800x200/1976D2/FFFFFF?text=VEGA+Distributed+Database)
 
@@ -23,18 +23,18 @@
 
 ---
 
-## 📖 What is VEGA?
+## What is VEGA?
 
 **VEGA** is a globally distributed, ACID-compliant, PostgreSQL-compatible SQL database designed for planet-scale applications. Built from scratch in **Rust**, it combines the best ideas from modern distributed databases:
 
-- 🔄 **Raft Consensus** for strongly consistent replication (like etcd, Consul)
-- ⏱️ **Hybrid Logical Clocks** for distributed timestamp ordering (no atomic clocks needed!)
-- 🔐 **2PC Transactions** for multi-range ACID guarantees (like CockroachDB)
-- 🐘 **PostgreSQL Wire Protocol** - use any PostgreSQL client (psql, DBeaver, pgAdmin)
-- ⚡ **High Performance** - 969 queries/sec, 651 inserts/sec (tested on Windows 11)
-- 🗄️ **LSM Storage Engine** - write-optimized Log-Structured Merge-tree
+- **Raft Consensus** for strongly consistent replication (like etcd, Consul)
+- **Hybrid Logical Clocks** for distributed timestamp ordering (no atomic clocks needed!)
+- **2PC Transactions** for multi-range ACID guarantees (like CockroachDB)
+- **PostgreSQL Wire Protocol** - use any PostgreSQL client (psql, DBeaver, pgAdmin)
+- **High Performance** - 969 queries/sec, 651 inserts/sec (tested on Windows 11)
+- **LSM Storage Engine** - write-optimized Log-Structured Merge-tree
 
-Think **CockroachDB** meets **Google Spanner** — but **100% open source** and designed to be **understandable**! 🚀
+Think **CockroachDB** meets **Google Spanner** — but **100% open source** and designed to be **understandable**.
 
 ### Why VEGA?
 
@@ -49,7 +49,7 @@ Think **CockroachDB** meets **Google Spanner** — but **100% open source** and 
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### Run VEGA in 30 seconds
 
@@ -61,9 +61,9 @@ cargo build --release --package vega-server
 .\target\release\vega-server.exe --config examples\single-node.toml
 
 # Output:
-# 2024-11-01T10:30:45.123Z  INFO vega_server: Starting VEGA server v0.1.0
-# 2024-11-01T10:30:45.234Z  INFO vega_server::pgwire: PostgreSQL server listening on 127.0.0.1:15432
-# 2024-11-01T10:30:45.235Z  INFO vega_server: Server ready!
+# 2025-11-01T10:30:45.123Z  INFO vega_server: Starting VEGA server v0.1.0
+# 2025-11-01T10:30:45.234Z  INFO vega_server::pgwire: PostgreSQL server listening on 127.0.0.1:15432
+# 2025-11-01T10:30:45.235Z  INFO vega_server: Server ready!
 ```
 
 ```powershell
@@ -118,7 +118,7 @@ python examples\test-db-operations.py
 
 ---
 
-## 🎯 Current Status
+## Current Status
 
 ### Development Timeline
 
@@ -127,27 +127,27 @@ gantt
     title VEGA Development Progress
     dateFormat  YYYY-MM-DD
     section Phase 1: Foundation
-    Raft Consensus           :done, p1a, 2024-10-01, 2024-10-10
-    Storage Engine (LSM)     :done, p1b, 2024-10-10, 2024-10-20
-    Hybrid Logical Clocks    :done, p1c, 2024-10-20, 2024-10-25
+    Raft Consensus           :done, p1a, 2025-09-01, 2025-09-10
+    Storage Engine (LSM)     :done, p1b, 2025-09-10, 2025-09-20
+    Hybrid Logical Clocks    :done, p1c, 2025-09-20, 2025-09-25
     section Phase 2: Transactions
-    Transaction Coordinator  :done, p2a, 2024-10-25, 2024-11-01
-    2PC Protocol            :done, p2b, 2024-10-28, 2024-11-05
-    SQL Parser              :done, p2c, 2024-11-05, 2024-11-10
-    Query Executor          :done, p2d, 2024-11-10, 2024-11-15
+    Transaction Coordinator  :done, p2a, 2025-09-25, 2025-10-01
+    2PC Protocol            :done, p2b, 2025-09-28, 2025-10-05
+    SQL Parser              :done, p2c, 2025-10-05, 2025-10-10
+    Query Executor          :done, p2d, 2025-10-10, 2025-10-15
     section Phase 2.5: Server
-    PostgreSQL Protocol     :done, p2.5a, 2024-11-15, 2024-11-20
-    Wire Protocol Server    :done, p2.5b, 2024-11-20, 2024-11-25
-    Integration Testing     :done, p2.5c, 2024-11-25, 2024-11-01
-    section Phase 3: Production (Planned)
-    DDL Engine             :active, p3a, 2024-11-01, 2024-11-15
-    Schema Catalog         :p3b, 2024-11-08, 2024-11-20
-    Query Optimizer        :p3c, 2024-11-15, 2024-11-30
-    RocksDB Persistence    :p3d, 2024-11-22, 2024-12-10
-    Multi-Node Cluster     :p3e, 2024-12-01, 2024-12-20
+    PostgreSQL Protocol     :done, p2.5a, 2025-10-15, 2025-10-20
+    Wire Protocol Server    :done, p2.5b, 2025-10-20, 2025-10-25
+    Integration Testing     :done, p2.5c, 2025-10-25, 2025-11-01
+    section Phase 3: Production (Current)
+    DDL Engine             :active, p3a, 2025-11-02, 2025-11-15
+    Schema Catalog         :p3b, 2025-11-08, 2025-11-20
+    Query Optimizer        :p3c, 2025-11-15, 2025-11-30
+    RocksDB Persistence    :p3d, 2025-11-22, 2025-12-10
+    Multi-Node Cluster     :p3e, 2025-12-01, 2025-12-20
 ```
 
-### ✅ Phase 2.5: Working Database - **COMPLETE!** 🎉
+### Phase 2.5: Working Database - COMPLETE
 
 **What Actually Works Right Now:**
 
@@ -1283,9 +1283,9 @@ pie title Lines of Code by Component
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
-### ✅ Phase 1: Foundation (Complete)
+### Phase 1: Foundation (Complete)
 **Goal:** Build core infrastructure
 
 - ✅ Raft consensus implementation (15 tests)
@@ -1295,12 +1295,12 @@ pie title Lines of Code by Component
 - ✅ Write-Ahead Log (WAL)
 - ✅ Compaction strategies
 
-**Duration:** 3 weeks  
+**Duration:** 3 weeks (Sep 2025)  
 **Status:** 100% complete
 
 ---
 
-### ✅ Phase 2: Distributed Transactions (Complete)
+### Phase 2: Distributed Transactions (Complete)
 **Goal:** ACID transactions across nodes
 
 - ✅ Transaction coordinator (18 tests)
@@ -1310,12 +1310,12 @@ pie title Lines of Code by Component
 - ✅ Query executor (SELECT/INSERT/UPDATE/DELETE)
 - ✅ Range balancer (basic)
 
-**Duration:** 4 weeks  
+**Duration:** 4 weeks (Sep-Oct 2025)  
 **Status:** 100% complete
 
 ---
 
-### ✅ Phase 2.5: PostgreSQL Server (Complete)
+### Phase 2.5: PostgreSQL Server (Complete)
 **Goal:** Production-ready server
 
 - ✅ PostgreSQL wire protocol v3.0
@@ -1325,83 +1325,83 @@ pie title Lines of Code by Component
 - ✅ Graceful shutdown
 - ✅ Integration tests
 
-**Duration:** 1 week  
+**Duration:** 1 week (Oct 2025)  
 **Status:** 100% complete
 
 ---
 
-### 🚧 Phase 3: Production Features (In Progress)
+### Phase 3: Production Features (Current - Started Nov 2, 2025)
 **Goal:** DDL, optimizer, persistence
 
-**Week 1-2: DDL Engine**
-- ⚡ CREATE TABLE implementation
-- ⚡ ALTER TABLE support
-- ⚡ DROP TABLE support
-- ⚡ Table metadata storage
+**Week 1-2: DDL Engine (Nov 2-15)**
+- CREATE TABLE implementation
+- ALTER TABLE support
+- DROP TABLE support
+- Table metadata storage
 
-**Week 2-3: Schema Catalog**
-- 📚 In-memory schema catalog
-- 📚 pg_catalog system tables (DBeaver support!)
-- 📚 Information schema views
-- 📚 Schema persistence
+**Week 2-3: Schema Catalog (Nov 8-20)**
+- In-memory schema catalog
+- pg_catalog system tables (DBeaver support)
+- Information schema views
+- Schema persistence
 
-**Week 3-4: Query Features**
-- 🔍 WHERE clause execution (complete)
-- 🔍 JOIN operations (INNER, LEFT, RIGHT, FULL)
-- 🔍 Aggregations (COUNT, SUM, AVG, MIN, MAX)
-- 🔍 GROUP BY / HAVING
+**Week 3-4: Query Features (Nov 15-30)**
+- WHERE clause execution (complete)
+- JOIN operations (INNER, LEFT, RIGHT, FULL)
+- Aggregations (COUNT, SUM, AVG, MIN, MAX)
+- GROUP BY / HAVING
 
-**Week 4-5: Query Optimizer**
-- 🎯 AST → Logical Plan
-- 🎯 Logical Plan → Physical Plan
-- 🎯 Cost-based optimization
-- 🎯 Statistics collection
-- 🎯 EXPLAIN command
+**Week 4-5: Query Optimizer (Nov 22 - Dec 6)**
+- AST → Logical Plan
+- Logical Plan → Physical Plan
+- Cost-based optimization
+- Statistics collection
+- EXPLAIN command
 
-**Week 5-6: Persistence & Multi-Node**
-- 💾 RocksDB integration
-- 💾 Crash recovery testing
-- 💾 3-node cluster setup
-- 💾 Replication verification
-- 💾 Leader election in cluster
+**Week 5-6: Persistence & Multi-Node (Dec 1-20)**
+- RocksDB integration
+- Crash recovery testing
+- 3-node cluster setup
+- Replication verification
+- Leader election in cluster
 
-**Duration:** 6 weeks  
-**Status:** Week 1 (planning)
+**Duration:** 6 weeks (Nov 2 - Dec 20, 2025)  
+**Status:** In progress (Week 1)
 
-📋 **Full details:** [Phase 3 Roadmap](docs/PHASE3-ROADMAP.md)
+Full details: [Phase 3 Roadmap](docs/PHASE3-ROADMAP.md)
 
 ---
 
-### 🔜 Phase 4: Advanced Features (Planned)
+### Phase 4: Advanced Features (Planned - Q1 2026)
 **Goal:** Production-ready distributed database
 
-- 🔐 Secondary indexes
-- 🔐 Constraints (UNIQUE, CHECK, FOREIGN KEY)
-- 🔐 Views and materialized views
-- 🔐 Stored procedures (PL/pgSQL)
-- 🔐 Full-text search
-- 🔐 JSON support
+- Secondary indexes
+- Constraints (UNIQUE, CHECK, FOREIGN KEY)
+- Views and materialized views
+- Stored procedures (PL/pgSQL)
+- Full-text search
+- JSON support
 
 **Duration:** 8 weeks  
 **Status:** Planned
 
 ---
 
-### 🔜 Phase 5: Multi-Region (Planned)
+### Phase 5: Multi-Region (Planned - Q2 2026)
 **Goal:** Global deployment
 
-- 🌍 Cross-region replication
-- 🌍 Geo-partitioning
-- 🌍 Follower reads
-- 🌍 Zone configs
-- 🌍 Latency-optimized routing
+- Cross-region replication
+- Geo-partitioning
+- Follower reads
+- Zone configs
+- Latency-optimized routing
 
 **Duration:** 10 weeks  
 **Status:** Planned
 
 ---
 
-## 🧪 How to Contribute
+## How to Contribute
 
 VEGA is actively developed and welcomes contributions!
 
@@ -1465,32 +1465,32 @@ psql -h 127.0.0.1 -p 15432 -U vega -d vega
 
 ---
 
-## 📚 Learning Resources
+## Learning Resources
 
 ### Understanding VEGA's Architecture
 
 1. **Raft Consensus**
-   - 📄 [Original Raft Paper](https://raft.github.io/raft.pdf)
-   - 📄 [Raft Visualization](http://thesecretlivesofdata.com/raft/)
+   - [Original Raft Paper](https://raft.github.io/raft.pdf)
+   - [Raft Visualization](http://thesecretlivesofdata.com/raft/)
 
 2. **Hybrid Logical Clocks**
-   - 📄 [HLC Paper](https://cse.buffalo.edu/tech-reports/2014-04.pdf)
-   - 📄 [CockroachDB HLC Blog](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/)
+   - [HLC Paper](https://cse.buffalo.edu/tech-reports/2014-04.pdf)
+   - [CockroachDB HLC Blog](https://www.cockroachlabs.com/blog/living-without-atomic-clocks/)
 
 3. **LSM Trees**
-   - 📄 [LSM-tree Paper](http://www.cs.umb.edu/~poneil/lsmtree.pdf)
-   - 📄 [RocksDB Architecture](https://github.com/facebook/rocksdb/wiki/RocksDB-Basics)
+   - [LSM-tree Paper](http://www.cs.umb.edu/~poneil/lsmtree.pdf)
+   - [RocksDB Architecture](https://github.com/facebook/rocksdb/wiki/RocksDB-Basics)
 
 4. **Distributed Transactions**
-   - 📄 [Spanner Paper](https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf)
-   - 📄 [CockroachDB Architecture](https://www.cockroachlabs.com/docs/stable/architecture/overview.html)
+   - [Spanner Paper](https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf)
+   - [CockroachDB Architecture](https://www.cockroachlabs.com/docs/stable/architecture/overview.html)
 
 5. **PostgreSQL Protocol**
-   - 📄 [PostgreSQL Wire Protocol](https://www.postgresql.org/docs/current/protocol.html)
+   - [PostgreSQL Wire Protocol](https://www.postgresql.org/docs/current/protocol.html)
 
 ---
 
-## 📄 License & Author
+## License & Author
 
 **VEGA v0.1.0**  
 Created by **Ömercan Sabun**
@@ -1498,7 +1498,7 @@ Created by **Ömercan Sabun**
 Licensed under the **Apache License 2.0**.
 
 ```
-Copyright 2024 Ömercan Sabun
+Copyright 2025 Ömercan Sabun
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -1515,21 +1515,21 @@ limitations under the License.
 
 ---
 
-## 👨‍💻 About the Author
+## About the Author
 
 **Ömercan Sabun** is a distributed systems engineer passionate about building scalable, fault-tolerant databases. VEGA represents a journey to understand and implement the core concepts behind modern distributed databases like CockroachDB and Google Spanner.
 
 **Connect:**
-- 💼 LinkedIn: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
-- 🐙 GitHub: [@omercansabun](https://github.com/omercansabun)
-- 📧 Email: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
+- LinkedIn: [linkedin.com/in/omercansabun](https://linkedin.com/in/omercansabun)
+- GitHub: [@omercansabun](https://github.com/omercansabun)
+- Email: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
 
 **Why I built VEGA:**
 > "I wanted to deeply understand how distributed databases work - not just theoretically, but by actually building one from scratch. VEGA is the result of countless hours studying papers, reading source code, and implementing complex distributed systems concepts in Rust. My goal is to make distributed database technology accessible and understandable to everyone."
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 VEGA is inspired by:
 
@@ -1551,7 +1551,7 @@ Built with amazing Rust crates:
 
 ---
 
-## 📞 Contact & Community
+## Contact & Community
 
 - **Author**: Ömercan Sabun
 - **Email**: [omercansabun@icloud.com](mailto:omercansabun@icloud.com)
@@ -1560,17 +1560,15 @@ Built with amazing Rust crates:
 - **Issues**: [Report bugs](https://github.com/omercansabun/vega/issues)
 - **Discussions**: [Ask questions](https://github.com/omercansabun/vega/discussions)
 - **Version**: 0.1.0 (Phase 2.5 Complete)
-- **Discord**: Coming soon!
-- **Twitter**: Coming soon!
 
 ---
 
 <div align="center">
 
-**⭐ Star us on GitHub if you like this project! ⭐**
+**Star us on GitHub if you like this project!**
 
-Made with ❤️ and Rust 🦀
+Made with Rust
 
-[⬆ Back to Top](#-vega--planet-scale-distributed-sql-database)
+[Back to Top](#vega--planet-scale-distributed-sql-database)
 
 </div>
