@@ -48,3 +48,8 @@ examples/__pycache__/
 *.md.bak
 *.md.tmp
 *-backup.md
+
+# Keep only main README.md, ignore detailed/alternative versions
+README-DETAILED.md
+README-*.md
+!README.md
