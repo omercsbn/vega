@@ -152,19 +152,22 @@ gantt
 **What Actually Works Right Now:**
 
 ```mermaid
-graph LR
-    A[✅ PostgreSQL<br/>Connection] --> B[✅ SQL<br/>Parsing]
-    B --> C[✅ Query<br/>Execution]
-    C --> D[✅ Transaction<br/>Coordination]
-    D --> E[✅ Storage<br/>Engine]
-    E --> F[✅ Raft<br/>Consensus]
+flowchart TB
+    A["✅ PostgreSQL Connection"]
+    B["✅ SQL Parsing"]
+    C["✅ Query Execution"]
+    D["✅ Transaction Coordination"]
+    E["✅ Storage Engine"]
+    F["✅ Raft Consensus"]
     
-    style A fill:#4CAF50
-    style B fill:#4CAF50
-    style C fill:#4CAF50
-    style D fill:#4CAF50
-    style E fill:#4CAF50
-    style F fill:#4CAF50
+    A --> B --> C --> D --> E --> F
+    
+    style A fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style B fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style C fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style D fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style E fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style F fill:#4CAF50,stroke:#2E7D32,color:#fff
 ```
 
 | Feature | Status | Performance | Details |
@@ -1155,35 +1158,37 @@ impl MetadataService {
 ### Connection & Latency
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': { 'fontSize':'16px'}}}%%
 graph LR
-    subgraph "Latency (milliseconds)"
-        A[Connection<br/>1.45ms]
-        B[SELECT<br/>1.60ms]
-        C[INSERT<br/>1.53ms]
-        D[UPDATE<br/>1.80ms]
-        E[DELETE<br/>1.70ms]
-        F[Transaction<br/>4.00ms]
-    end
+    A["Connection: 1.45ms"]
+    B["SELECT: 1.60ms"]
+    C["INSERT: 1.53ms"]
+    D["UPDATE: 1.80ms"]
+    E["DELETE: 1.70ms"]
+    F["Transaction: 4.00ms"]
     
-    style A fill:#4CAF50
-    style B fill:#4CAF50
-    style C fill:#4CAF50
-    style D fill:#8BC34A
-    style E fill:#8BC34A
-    style F fill:#FFC107
+    A ~~~ B ~~~ C ~~~ D ~~~ E ~~~ F
+    
+    style A fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style B fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style C fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style D fill:#8BC34A,stroke:#558B2F,color:#fff
+    style E fill:#8BC34A,stroke:#558B2F,color:#fff
+    style F fill:#FFC107,stroke:#F57C00,color:#fff
 ```
 
 ### Throughput
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': { 'fontSize':'16px'}}}%%
 graph LR
-    subgraph "Operations per Second"
-        A[Queries<br/>969 qps]
-        B[Inserts<br/>651 ips]
-    end
+    A["Queries: 969 qps"]
+    B["Inserts: 651 ips"]
     
-    style A fill:#2196F3
-    style B fill:#03A9F4
+    A ~~~ B
+    
+    style A fill:#2196F3,stroke:#1565C0,color:#fff
+    style B fill:#03A9F4,stroke:#0277BD,color:#fff
 ```
 
 ### Detailed Results
