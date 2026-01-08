@@ -274,6 +274,10 @@ async fn send_query_result(socket: &mut TcpStream, result: &ExecutionResult) -> 
         ExecutionResult::Transaction { message } => {
             send_command_complete(socket, message).await?;
         }
+
+        ExecutionResult::CreateTable { name } => {
+            send_command_complete(socket, &format!("CREATE TABLE {}", name)).await?;
+        }
     }
 
     Ok(())

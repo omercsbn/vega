@@ -6,21 +6,26 @@
 //! - Execution engine for basic SQL operations
 
 use anyhow::{anyhow, Result};
-use sqlparser::ast::{Statement, SetExpr};
+use sqlparser::ast::{Statement, SetExpr, DataType as SqlDataType, ColumnDef};
 use sqlparser::dialect::PostgreSqlDialect;
 use sqlparser::parser::Parser;
 use std::sync::Arc;
 use vega_core::{TransactionCoordinator, Write};
+use vega_meta::schema::{SchemaRegistry, Table, Column, DataType};
 
 /// SQL query executor
 pub struct QueryExecutor {
     coordinator: Arc<TransactionCoordinator>,
+    schema_registry: Arc<SchemaRegistry>,
 }
 
 impl QueryExecutor {
     /// Create a new executor
-    pub fn new(coordinator: Arc<TransactionCoordinator>) -> Self {
-        Self { coordinator }
+    pub fn new(coordinator: Arc<TransactionCoordinator>, schema_registry: Arc<SchemaRegistry>) -> Self {
+        Self {
+            coordinator,
+            schema_registry,
+        }
     }
 
     /// Execute a SQL query
@@ -48,7 +53,76 @@ impl QueryExecutor {
             Statement::StartTransaction { .. } => self.execute_begin().await,
             Statement::Commit { .. } => self.execute_commit().await,
             Statement::Rollback { .. } => self.execute_rollback().await,
+            Statement::CreateTable(create_table) => self.execute_create_table(create_table).await,
             _ => Err(anyhow!("Unsupported statement type")),
+        }
+    }
+
+    /// Execute CREATE TABLE statement
+    async fn execute_create_table(&self, create_table: &sqlparser::ast::CreateTable) -> Result<ExecutionResult> {
+        let table_name = create_table.name.to_string();
+
+        let mut table_columns = Vec::new();
+        let mut primary_keys = Vec::new();
+
+        for col in &create_table.columns {
+            let data_type = self.map_sql_type(&col.data_type)?;
+            let mut is_pk = false;
+            let mut is_nullable = true; // Default to true unless NOT NULL specified
+
+            for option in &col.options {
+                match option.option {
+                    sqlparser::ast::ColumnOption::Unique { is_primary: true, .. } => {
+                        is_pk = true;
+                        primary_keys.push(col.name.to_string());
+                    }
+                    sqlparser::ast::ColumnOption::NotNull => {
+                        is_nullable = false;
+                    }
+                    _ => {}
+                }
+            }
+
+            table_columns.push(Column {
+                name: col.name.to_string(),
+                data_type,
+                primary_key: is_pk,
+                nullable: is_nullable,
+                default_value: None, // TODO: Parse default value
+            });
+        }
+
+        let table = Table {
+            name: table_name.clone(),
+            columns: table_columns,
+            primary_key: primary_keys,
+            indices: Vec::new(),
+            version: 1,
+        };
+
+        self.schema_registry.create_table(table)?;
+
+        Ok(ExecutionResult::CreateTable { name: table_name })
+    }
+
+    fn map_sql_type(&self, sql_type: &SqlDataType) -> Result<DataType> {
+        match sql_type {
+            SqlDataType::Int(_) | SqlDataType::Integer(_) => Ok(DataType::Integer),
+            SqlDataType::BigInt(_) => Ok(DataType::BigInt),
+            SqlDataType::Float(_) => Ok(DataType::Float),
+            SqlDataType::Double | SqlDataType::DoublePrecision => Ok(DataType::Double),
+            SqlDataType::Varchar(len) => {
+                let len = len.map(|l| match l {
+                    sqlparser::ast::CharacterLength::IntegerLength { length, .. } => length,
+                    _ => 255, // Default/Fallback
+                });
+                Ok(DataType::Varchar(len))
+            },
+            SqlDataType::Boolean => Ok(DataType::Boolean),
+            SqlDataType::Timestamp(_, _) => Ok(DataType::Timestamp),
+            SqlDataType::Bytea => Ok(DataType::Bytea),
+            SqlDataType::Text => Ok(DataType::Varchar(None)),
+            _ => Err(anyhow!("Unsupported data type: {:?}", sql_type)),
         }
     }
 
@@ -165,6 +239,8 @@ pub enum ExecutionResult {
     Update { rows_affected: u64 },
     /// DELETE result
     Delete { rows_affected: u64 },
+    /// CREATE TABLE result
+    CreateTable { name: String },
     /// Transaction control
     Transaction { message: String },
 }
@@ -178,7 +254,8 @@ mod tests {
         let clock = Arc::new(HybridClock::new(1));
         let storage = Arc::new(MemoryStorage::new());
         let coordinator = Arc::new(TransactionCoordinator::new(clock, storage));
-        QueryExecutor::new(coordinator)
+        let schema_registry = Arc::new(SchemaRegistry::new());
+        QueryExecutor::new(coordinator, schema_registry)
     }
 
     #[tokio::test]
