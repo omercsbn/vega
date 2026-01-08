@@ -4,6 +4,7 @@ use tracing::info;
 
 use vega_core::{HybridClock, MemoryStorage, TransactionCoordinator};
 use vega_sql::executor::QueryExecutor;
+use vega_meta::schema::SchemaRegistry;
 
 use crate::config::ServerConfig;
 use crate::pgwire_server::PgWireServer;
@@ -42,8 +43,15 @@ impl VegaServer {
         ));
         info!("✓ Transaction coordinator initialized");
 
+        // Initialize schema registry
+        let schema_registry = Arc::new(SchemaRegistry::new());
+        info!("✓ Schema registry initialized");
+
         // Initialize SQL executor
-        let executor = Arc::new(QueryExecutor::new(Arc::clone(&coordinator)));
+        let executor = Arc::new(QueryExecutor::new(
+            Arc::clone(&coordinator),
+            Arc::clone(&schema_registry),
+        ));
         info!("✓ SQL executor initialized");
 
         // Create shutdown channel
